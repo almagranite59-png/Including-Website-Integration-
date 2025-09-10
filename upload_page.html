@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/dropzone@5/dist/min/dropzone.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/dropzone@5/dist/min/dropzone.min.css" type="text/css" />
+    <style>
+        body { 
+            padding: 0;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #000000;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.1) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container { 
+            max-width: 700px;
+            width: 95%;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .logo {
+            width: 120px;
+            height: 80px;
+            margin: 0 auto 1rem auto;
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            box-shadow: 0 8px 16px rgba(78, 205, 196, 0.3);
+        }
+        .logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+        .header h2 {
+            color: #FFD700;
+            font-size: 2rem;
+            margin: 0 0 0.5rem 0;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        .header p {
+            color: #FFFFFF;
+            opacity: 0.9;
+        }
+        .customer-info { 
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #000000;
+            border: none;
+            padding: 1.5rem; 
+            border-radius: 15px; 
+            margin-bottom: 2rem; 
+            word-wrap: break-word;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 16px rgba(255, 215, 0, 0.4);
+            font-weight: 600;
+        }
+
+        .size-warning {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #ff6b6b;
+            color: #d63031;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .dropzone {
+            border: 3px dashed #2e7d3c !important;
+            border-radius: 15px !important;
+            background: rgba(255, 255, 255, 0.9) !important;
+            padding: 3rem 2rem !important;
+            text-align: center !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            min-height: 200px !important;
+        }
+        .dropzone:hover {
+            border-color: #1e5a28 !important;
+            background: rgba(255, 255, 255, 1) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(46, 125, 60, 0.3);
+        }
+        .dropzone .dz-message {
+            font-size: 1.3rem !important;
+            color: #2e7d3c !important;
+            font-weight: 700 !important;
+        }
+        .dropzone .dz-message .note {
+            font-size: 1rem !important;
+            color: #1e5a28 !important;
+            display: block !important;
+            margin-top: 1rem !important;
+            font-weight: 500;
+        }
+        .dropzone .dz-preview {
+            margin: 10px !important;
+        }
+        .dropzone .dz-preview .dz-image {
+            border-radius: 8px !important;
+        }
+        .dropzone .dz-preview .dz-success-mark,
+        .dropzone .dz-preview .dz-error-mark {
+            top: 50% !important;
+            left: 50% !important;
+            margin-left: -27px !important;
+            margin-top: -27px !important;
+        }
+        .dropzone .dz-preview .dz-progress {
+            background: rgba(255, 255, 255, 0.9) !important;
+            border-radius: 8px !important;
+        }
+        .dropzone .dz-preview .dz-progress .dz-upload {
+            background: linear-gradient(45deg, #FFD700, #FFA500) !important;
+            border-radius: 8px !important;
+        }
+        .file-status-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            z-index: 10;
+        }
+        .status-uploading {
+            background: #FFD700;
+            color: #000;
+            animation: spin 1s linear infinite;
+        }
+        .status-success {
+            background: #00b894;
+            color: white;
+        }
+        .status-error {
+            background: #d63031;
+            color: white;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #status { 
+            margin-top: 1.5rem; 
+            text-align: center; 
+            font-weight: 600;
+            padding: 1rem;
+            border-radius: 12px;
+            display: none;
+            font-size: 1.1rem;
+        }
+        .status-success {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #000000;
+            font-weight: 700;
+            animation: successGlow 2s ease-in-out;
+        }
+        .status-error {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+        }
+        .status-info {
+            background: rgba(255, 255, 255, 0.95);
+            color: #2e7d3c;
+            border: 2px solid #2e7d3c;
+            font-weight: 600;
+        }
+        @keyframes successGlow {
+            0% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.5); }
+        }
+
+        
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .upload-stats {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #2e7d3c;
+            color: #2e7d3c;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+            font-weight: 600;
+        }
+        .permanent-close-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 9999;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #d63031;
+            color: #d63031;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        .permanent-close-btn:hover {
+            background: #d63031;
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(214, 48, 49, 0.4);
+        }
+        .upload-more-section {
+            margin-top: 2rem;
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        .upload-more-btn {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #000000;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .upload-more-btn:hover {
+            background: linear-gradient(45deg, #FFA500, #FFD700);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Permanent Close Button -->
+    <button class="permanent-close-btn" onclick="showThankYouPage();" title="Close Upload Page">
+        ×
+    </button>
+
+    <div class="container">
+        <div class="header">
+            <!-- Alma Granite Logo -->
+            <div style="text-align: center; color: #FFD700; margin-bottom: 1rem;">
+                <div style="font-size: 2.5rem; font-weight: 900; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);">
+                    ALMA GRANITE
+                </div>
+                <div style="font-size: 0.9rem; font-weight: 400; margin-top: 5px; opacity: 0.8;">
+                    Stone Fabrication & Cabinetry
+                </div>
+            </div>
+            <h2>Upload Project Files</h2>
+            <p>Share photos, videos, and documents for your project</p>
+        </div>
+
+        <div class="customer-info" id="customerInfo">
+            <strong>Customer:</strong> <span id="customerName">Loading...</span><br>
+            <strong>Address:</strong> <span id="customerAddress">Loading...</span><br>
+            <strong>Project Folder:</strong> Your files will be saved to your dedicated project folder
+        </div>
+
+
+
+        <div class="size-warning">
+            <strong>File Size Limits:</strong> Max 50MB per file. For large videos (2+ minutes), consider compressing or splitting into shorter clips for faster upload.
+        </div>
+
+        <form class="dropzone" id="fileDropzone">
+            <div class="dz-message">
+                Drag & Drop Files Here or Click to Browse
+                <span class="note">Upload photos, videos, and documents for your project</span>
+            </div>
+        </form>
+
+        <div class="upload-stats" id="uploadStats">
+            <strong>Upload Progress:</strong> <span id="statsText">Ready to upload</span>
+        </div>
+
+
+        
+        <div id="status"></div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        function getUrlParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name) || '';
+        }
+
+        console.log('Upload Page loaded');
+        console.log('Parameters:', {
+            eventId: getUrlParam('eventId'),
+            customerName: getUrlParam('customerName'),
+            customerAddress: getUrlParam('customerAddress')
+        });
+
+        // Configure Dropzone
+        Dropzone.autoDiscover = false;
+        
+        let totalFiles = 0;
+        let uploadedFiles = 0;
+        let failedFiles = 0;
+
+        const dropzone = new Dropzone("#fileDropzone", {
+            url: "#", // We'll handle upload manually
+            maxFilesize: 50, // 50MB max per file
+            maxFiles: 20, // Allow multiple files
+            parallelUploads: 1, // One at a time for reliability
+            acceptedFiles: "image/*,video/*,.pdf,.doc,.docx,.dwg,.txt,.mov,.mp4,.avi,.wmv",
+            addRemoveLinks: true,
+            dictDefaultMessage: 'Drag & Drop Files Here or Click to Browse<br><span style="font-size: 0.9rem; color: #718096;">Upload photos, videos, and documents for your project</span>',
+            autoProcessQueue: false, // Manual processing
+            dictFileTooBig: "File is too big ({{filesize}}MB). Max filesize: {{maxFilesize}}MB. For large videos, try compressing first.",
+            dictInvalidFileType: "Invalid file type. Accepted: Images, Videos, PDFs, Documents",
+            dictMaxFilesExceeded: "You can only upload {{maxFiles}} files at once.",
+            
+            init: function() {
+                const dz = this;
+                
+                // Process files manually
+                this.on("addedfile", function(file) {
+                    console.log('File added:', file.name, 'Size:', (file.size / (1024*1024)).toFixed(2) + 'MB');
+                    totalFiles++;
+                    updateStats();
+                    
+                    // Add status icon to the file preview
+                    const statusIcon = document.createElement('div');
+                    statusIcon.className = 'file-status-icon status-uploading';
+                    statusIcon.innerHTML = '⟳';
+                    statusIcon.setAttribute('data-file-name', file.name);
+                    
+                    // Find the file preview element and add the icon
+                    setTimeout(() => {
+                        const previewElement = file.previewElement;
+                        if (previewElement) {
+                            previewElement.style.position = 'relative';
+                            previewElement.appendChild(statusIcon);
+                        }
+                    }, 100);
+                    
+                    // Auto-upload after file is added
+                    setTimeout(() => {
+                        uploadFile(file, dz);
+                    }, 500);
+                });
+
+                this.on("removedfile", function(file) {
+                    totalFiles--;
+                    updateStats();
+                });
+
+                this.on("error", function(file, message) {
+                    console.error('Upload error:', message);
+                    failedFiles++;
+                    updateStats();
+                    showStatus(`Error uploading ${file.name}: ${message}`, 'error');
+                    
+                    // Update status icon to error
+                    updateFileStatusIcon(file.name, 'error', '✕');
+                });
+
+                this.on("success", function(file) {
+                    uploadedFiles++;
+                    updateStats();
+                    console.log('Upload successful:', file.name);
+                    
+                    // Update status icon to success
+                    updateFileStatusIcon(file.name, 'success', '✓');
+                });
+            }
+        });
+
+        // Save dropzone instance globally for uploadMoreFiles function
+        window.dropzoneInstance = dropzone;
+
+        function updateFileStatusIcon(fileName, status, icon) {
+            const statusIcon = document.querySelector(`[data-file-name="${fileName}"]`);
+            if (statusIcon) {
+                statusIcon.className = `file-status-icon status-${status}`;
+                statusIcon.innerHTML = icon;
+            }
+        }
+
+        function updateStats() {
+            const statsDiv = document.getElementById('uploadStats');
+            const statsText = document.getElementById('statsText');
+            
+            if (totalFiles === 0) {
+                statsText.textContent = 'Ready to upload';
+                statsDiv.style.display = 'none';
+            } else {
+                statsDiv.style.display = 'block';
+                const remaining = totalFiles - uploadedFiles - failedFiles;
+                statsText.innerHTML = `
+                    <span style="color: #00b894;">${uploadedFiles} uploaded</span> | 
+                    <span style="color: #0984e3;">${remaining} pending</span> | 
+                    <span style="color: #e17055;">${failedFiles} failed</span>
+                `;
+            }
+        }
+
+        function uploadFile(file, dropzoneInstance) {
+            console.log('Starting upload for:', file.name);
+            showStatus(`Uploading ${file.name}... (${(file.size / (1024*1024)).toFixed(2)}MB)`, 'info');
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Get eventId from multiple sources
+                let eventId = null;
+                if (window.customerData && window.customerData.eventId) {
+                    eventId = window.customerData.eventId;
+                } else {
+                    eventId = getUrlParam('eventId');
+                }
+                
+                // Validate eventId before upload
+                if (!eventId || eventId.trim() === '') {
+                    showStatus('Missing Event ID. Please use a valid upload link.', 'error');
+                    dropzoneInstance.emit("error", file, 'Missing Event ID');
+                    return;
+                }
+
+                const fileData = {
+                    eventId: eventId.trim(),
+                    fileName: file.name,
+                    fileSize: file.size,
+                    fileType: file.type,
+                    fileContent: e.target.result.split(',')[1] // Remove data:type;base64, prefix
+                };
+
+                console.log('Uploading file data:', {
+                    fileName: fileData.fileName,
+                    fileSize: fileData.fileSize,
+                    fileType: fileData.fileType
+                });
+
+                google.script.run
+                    .withSuccessHandler(function(response) {
+                        console.log('Upload success:', response);
+                        if (response.ok) {
+                            const fileType = getFileTypeDisplay(file.type, file.name);
+                            showStatus(`${fileType} "${file.name}" uploaded successfully to your project folder!`, 'success');
+                            dropzoneInstance.emit("success", file);
+                            
+                            // Add extra visual feedback
+                            setTimeout(() => {
+                                if (uploadedFiles === totalFiles && totalFiles > 0) {
+                                    showStatus(`All ${totalFiles} file${totalFiles > 1 ? 's' : ''} uploaded successfully! Alma Granite has been notified.`, 'success');
+                                }
+                            }, 1000);
+                        } else {
+                            showStatus(`Error uploading ${file.name}: ${response.error}`, 'error');
+                            dropzoneInstance.emit("error", file, response.error);
+                        }
+                    })
+                    .withFailureHandler(function(error) {
+                        console.error('Upload failed:', error);
+                        showStatus(`Upload failed: ${error.message}`, 'error');
+                        dropzoneInstance.emit("error", file, error.message);
+                    })
+                    .processFileUpload(fileData);
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function getFileTypeDisplay(mimeType, fileName) {
+            const ext = fileName.split('.').pop().toLowerCase();
+            
+            if (mimeType.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'bmp'].includes(ext)) {
+                return 'Photo';
+            } else if (mimeType.startsWith('video/') || ['mp4', 'mov', 'avi', 'wmv', 'mkv'].includes(ext)) {
+                return 'Video';
+            } else if (mimeType.includes('pdf') || ext === 'pdf') {
+                return 'PDF Document';
+            } else if (['doc', 'docx'].includes(ext)) {
+                return 'Word Document';
+            } else if (['dwg', 'dxf'].includes(ext)) {
+                return 'CAD Drawing';
+            } else {
+                return 'File';
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-${type}`;
+            statusDiv.style.display = 'block';
+            
+            // Auto-hide success messages after 5 seconds for uploads
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function resetUploadInterface() {
+            const dropzoneElement = document.getElementById('fileDropzone');
+            const uploadStats = document.getElementById('uploadStats');
+            const statusDiv = document.getElementById('status');
+            
+            // Show dropzone again (in case it was hidden)
+            dropzoneElement.style.display = 'block';
+            uploadStats.style.display = 'none';
+            
+            // Clear any status messages
+            statusDiv.style.display = 'none';
+            
+            // Reset the dropzone (remove any existing files from the interface)
+            if (window.dropzoneInstance) {
+                window.dropzoneInstance.removeAllFiles(true);
+            }
+            
+            // Reset counters for new upload session
+            totalFiles = 0;
+            uploadedFiles = 0;
+            failedFiles = 0;
+            updateStats();
+            
+            showStatus('Ready to upload more files to your project folder', 'info');
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 3000);
+            
+            console.log('Interface reset for additional uploads');
+        }
+
+        function showThankYouPage() {
+            // Show professional thank you page
+            document.body.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+                    <div style="max-width: 600px; width: 90%; background: rgba(0, 0, 0, 0.9); padding: 3rem; border-radius: 20px; box-shadow: 0 20px 40px rgba(255, 215, 0, 0.3); border: 2px solid rgba(255, 215, 0, 0.3); text-align: center;">
+                        <!-- Logo -->
+                        <div style="margin-bottom: 2rem;">
+                            <div style="font-size: 2.5rem; font-weight: 900; letter-spacing: 2px; color: #FFD700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); margin-bottom: 0.5rem;">
+                                ALMA GRANITE
+                            </div>
+                            <div style="font-size: 0.9rem; font-weight: 400; color: #FFD700; opacity: 0.8;">
+                                Stone Fabrication & Cabinetry
+                            </div>
+                        </div>
+                        
+                        <!-- Thank You Message -->
+                        <div style="margin-bottom: 2.5rem;">
+                            <h1 style="color: #FFD700; font-size: 2.5rem; margin: 0 0 1rem 0; font-weight: 700;">Thank You!</h1>
+                            <p style="color: #FFFFFF; font-size: 1.2rem; margin: 0 0 1rem 0; line-height: 1.6;">Your files have been uploaded successfully.</p>
+                            <p style="color: #FFFFFF; font-size: 1rem; margin: 0; opacity: 0.9; line-height: 1.6;">We have been notified of your submission and will review your files shortly. Thank you for choosing Alma Granite for your project.</p>
+                        </div>
+                        
+                        <p style="color: #FFFFFF; font-size: 0.9rem; margin: 1.5rem 0 0 0; opacity: 0.7;">
+                            You can safely close this browser tab or window.
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function closeWindow() {
+            // Use the same thank you page for consistency
+            showThankYouPage();
+        }
+
+        // Show initial message and populate customer info
+        document.addEventListener('DOMContentLoaded', function() {
+            // Populate customer information - try multiple sources
+            let customerName = 'Not specified';
+            let customerAddress = 'Not specified';
+            
+            // First try window.customerData (injected by server)
+            if (window.customerData) {
+                customerName = window.customerData.customerName || customerName;
+                customerAddress = window.customerData.customerAddress || customerAddress;
+            } else {
+                // Fallback to URL parameters
+                customerName = getUrlParam('customerName') || customerName;
+                customerAddress = getUrlParam('customerAddress') || customerAddress;
+            }
+            
+            document.getElementById('customerName').textContent = customerName;
+            document.getElementById('customerAddress').textContent = customerAddress;
+            
+            console.log('Customer info populated:', { customerName, customerAddress });
+            
+            showStatus('Ready to upload files to your project folder', 'info');
+            setTimeout(() => {
+                document.getElementById('status').style.display = 'none';
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
+

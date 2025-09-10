@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      body { 
+        padding: 0;
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .container { 
+        max-width: 600px; /* Increased from 500px */
+        width: 95%;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 2.5rem;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .logo {
+        width: 120px;
+        height: 80px;
+        margin: 0 auto 1rem auto;
+        background: white;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+        box-shadow: 0 8px 16px rgba(78, 205, 196, 0.3);
+      }
+      .logo-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 10px;
+      }
+      .header h2 {
+        color: #4a5568;
+        font-size: 2rem;
+        margin: 0 0 0.5rem 0;
+        font-weight: 700;
+      }
+      .customer-info { 
+        background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        color: white;
+        border: none;
+        padding: 1.5rem; 
+        border-radius: 15px; 
+        margin-bottom: 2rem; 
+        word-wrap: break-word;
+        font-size: 1.1rem;
+        box-shadow: 0 8px 16px rgba(78, 205, 196, 0.3);
+      }
+      .service-type-selection {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+      .service-option {
+        padding: 1.5rem;
+        border: 3px solid #e2e8f0;
+        border-radius: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: rgba(255,255,255,0.8);
+      }
+      .service-option:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(102, 126, 234, 0.2);
+      }
+      .service-option.selected {
+        border-color: #667eea;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+      }
+      .service-option .icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        display: block;
+      }
+      .service-option .title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+      }
+      .service-option .description {
+        font-size: 0.9rem;
+        opacity: 0.8;
+      }
+      .service-option.selected .description {
+        opacity: 1;
+      }
+      .form-group { 
+        margin-bottom: 1.5rem; 
+      }
+      label { 
+        display: block; 
+        font-weight: 600; 
+        margin-bottom: 0.5rem;
+        color: #2d3748;
+        font-size: 0.95rem;
+      }
+      input[type="date"], input[type="time"], select { 
+        width: 100%; 
+        padding: 1.2rem; /* Increased padding */
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1.1rem; /* Increased font size */
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+        background: rgba(255,255,255,0.8);
+      }
+      input:focus, select:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        transform: translateY(-1px);
+      }
+      /* Make date input calendar larger */
+      input[type="date"]::-webkit-calendar-picker-indicator {
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        filter: invert(0.5);
+        transform: scale(2);
+        margin-left: 10px;
+      }
+      input[type="date"]::-webkit-calendar-picker-indicator:hover {
+        filter: invert(0.3);
+      }
+      
+      /* Force larger calendar popup */
+      input[type="date"]::-webkit-datetime-edit {
+        font-size: 1.4rem;
+        padding: 0.8rem;
+        min-width: 200px;
+      }
+      
+      /* Make the entire date input larger */
+      input[type="date"] {
+        min-height: 70px;
+        font-size: 1.4rem !important;
+        font-weight: 600;
+        text-align: center;
+        padding: 1.2rem !important;
+      }
+      
+      /* Try to force calendar popup to be larger */
+      input[type="date"]::-webkit-calendar-picker-indicator {
+        background-size: 40px 40px;
+      }
+      
+      /* Additional calendar styling attempts */
+      input[type="date"]:focus::-webkit-datetime-edit {
+        background: white;
+        border-radius: 8px;
+      }
+      /* Larger time inputs */
+      input[type="time"] {
+        font-size: 1.2rem;
+        font-weight: 600;
+        text-align: center;
+      }
+      .time-window {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 1rem;
+        align-items: center;
+      }
+      .time-window span {
+        text-align: center;
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 1.1rem;
+      }
+      .submit-btn { 
+        width: 100%;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 1.5rem; /* Increased padding */
+        font-size: 1.2rem; /* Increased font size */
+        font-weight: 600;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+      }
+      .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
+      }
+      .submit-btn:disabled {
+        background: #a0aec0;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      #status { 
+        margin-top: 1.5rem; 
+        text-align: center; 
+        font-weight: 600;
+        padding: 1rem;
+        border-radius: 12px;
+        display: none;
+        font-size: 1.1rem;
+      }
+      .status-loading {
+        background: linear-gradient(45deg, #ffeaa7, #fdcb6e);
+        color: #2d3436;
+      }
+      .status-success {
+        background: linear-gradient(45deg, #00b894, #00cec9);
+        color: white;
+      }
+      .status-error {
+        background: linear-gradient(45deg, #e17055, #d63031);
+        color: white;
+      }
+      
+      /* Mobile responsiveness */
+      @media (max-width: 768px) {
+        .container {
+          width: 98%;
+          padding: 1.5rem;
+        }
+        .service-type-selection {
+          grid-template-columns: 1fr;
+          gap: 0.8rem;
+        }
+        .time-window {
+          grid-template-columns: 1fr;
+          gap: 0.5rem;
+        }
+        .time-window span {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <!-- Alma Granite Logo -->
+        <div class="logo">
+          <img src="https://drive.google.com/uc?id=13sRyfVNkk0YtxjQGxl96ORxm5aEh0IDH" alt="Alma Granite" class="logo-img" 
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <div class="logo-fallback" style="display: none; font-size: 1.2rem; font-weight: bold; color: #B8860B;">
+            🏠 ALMA GRANITE
+          </div>
+        </div>
+        <h2>📅 Schedule Appointment</h2>
+        <p>Choose service type and book time window for customer</p>
+      </div>
+
+      <div class="customer-info">
+        <strong>👤 Customer:</strong> <?= params.customerName || 'Loading...' ?><br>
+        <strong>📍 Address:</strong> <?= params.customerAddress || 'Loading...' ?><br>
+        <strong>📞 Phone:</strong> <?= params.customerPhone || 'Loading...' ?>
+      </div>
+
+      <form id="bookingForm">
+        <input type="hidden" name="eventId" value="<?= params.eventId || '' ?>">
+        <input type="hidden" name="customerPhone" value="<?= params.customerPhone || '' ?>">
+        <input type="hidden" name="customerName" value="<?= params.customerName || '' ?>">
+        <input type="hidden" name="serviceType" id="serviceTypeInput" value="">
+
+        <div class="form-group">
+          <label>Select Service Type *</label>
+          <div class="service-type-selection">
+            <div class="service-option" data-service="measurements">
+              <span class="icon">📏</span>
+              <div class="title">Measurement</div>
+              <div class="description">Template measuring & planning</div>
+            </div>
+            <div class="service-option" data-service="installation">
+              <span class="icon">🔨</span>
+              <div class="title">Installation</div>
+              <div class="description">Countertop installation</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="appointmentDate">Appointment Date *</label>
+          <input type="date" id="appointmentDate" name="appointmentDate" required style="transform: scale(1.2); transform-origin: left center; margin-bottom: 10px;">
+          <div class="date-helper" style="font-size: 0.9rem; color: #666; margin-top: 5px;">
+            📅 Click the calendar icon to select a date
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Time Window *</label>
+          <div class="time-window">
+            <input type="time" id="startTime" name="startTime" required>
+            <span>to</span>
+            <input type="time" id="endTime" name="endTime" required>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn" disabled>
+          📤 Send Appointment Confirmation
+        </button>
+      </form>
+      
+      <div id="status"></div>
+    </div>
+
+    <script>
+      console.log('📅 Booking Form loaded');
+      
+      const form = document.getElementById('bookingForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const statusDiv = document.getElementById('status');
+      const serviceTypeInput = document.getElementById('serviceTypeInput');
+
+      document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        const dateInput = document.getElementById('appointmentDate');
+        dateInput.min = today;
+        
+        // Set default to tomorrow to encourage advance booking
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dateInput.value = tomorrow.toISOString().split('T')[0];
+        
+        document.getElementById('startTime').value = '13:00';
+        document.getElementById('endTime').value = '15:00';
+        
+        // Add click handler to make calendar more prominent
+        dateInput.addEventListener('click', function() {
+          this.showPicker && this.showPicker();
+        });
+      });
+
+      document.querySelectorAll('.service-option').forEach(option => {
+        option.addEventListener('click', function() {
+          document.querySelectorAll('.service-option').forEach(opt => opt.classList.remove('selected'));
+          this.classList.add('selected');
+          const serviceType = this.getAttribute('data-service');
+          serviceTypeInput.value = serviceType;
+          checkFormValidity();
+          console.log('Service type selected:', serviceType);
+        });
+      });
+
+      document.getElementById('startTime').addEventListener('change', function() {
+        const startTime = this.value;
+        if (startTime) {
+          const [hours, minutes] = startTime.split(':');
+          const endHours = parseInt(hours) + 2;
+          const endTime = `${endHours.toString().padStart(2, '0')}:${minutes}`;
+          document.getElementById('endTime').value = endTime;
+        }
+      });
+
+      function checkFormValidity() {
+        const hasServiceType = serviceTypeInput.value !== '';
+        const hasDate = document.getElementById('appointmentDate').value !== '';
+        const hasStartTime = document.getElementById('startTime').value !== '';
+        const hasEndTime = document.getElementById('endTime').value !== '';
+        
+        submitBtn.disabled = !(hasServiceType && hasDate && hasStartTime && hasEndTime);
+      }
+
+      ['appointmentDate', 'startTime', 'endTime'].forEach(fieldId => {
+        document.getElementById(fieldId).addEventListener('change', checkFormValidity);
+      });
+
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log('📝 Booking form submitted');
+
+        const formData = new FormData(form);
+        
+        if (!serviceTypeInput.value || !formData.get('appointmentDate') || !formData.get('startTime') || !formData.get('endTime')) {
+          showStatus('Please select service type and fill in all required fields.', 'error');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = '📤 Sending...';
+        showStatus('Sending appointment confirmation...', 'loading');
+
+        const bookingData = {
+          eventId: formData.get('eventId'),
+          customerPhone: formData.get('customerPhone'),
+          customerName: formData.get('customerName'),
+          serviceType: serviceTypeInput.value,
+          appointmentDate: formData.get('appointmentDate'),
+          startTime: formData.get('startTime'),
+          endTime: formData.get('endTime')
+        };
+
+        console.log('📤 Submitting booking:', bookingData);
+
+        google.script.run
+          .withSuccessHandler(function(response) {
+            console.log('✅ Booking success:', response);
+            if (response.ok) {
+              showStatus(`✅ ${serviceTypeInput.value.charAt(0).toUpperCase() + serviceTypeInput.value.slice(1)} appointment confirmation sent!`, 'success');
+              setTimeout(() => {
+                window.close();
+              }, 3000);
+            } else {
+              showStatus(`❌ Error: ${response.error}`, 'error');
+              resetForm();
+            }
+          })
+          .withFailureHandler(function(error) {
+            console.error('❌ Booking error:', error);
+            showStatus(`❌ Server error: ${error.message}`, 'error');
+            resetForm();
+          })
+          .processBookingSubmission(bookingData);
+      });
+
+      function showStatus(message, type) {
+        statusDiv.textContent = message;
+        statusDiv.className = `status-${type}`;
+        statusDiv.style.display = 'block';
+      }
+
+      function resetForm() {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '📤 Send Appointment Confirmation';
+      }
+    </script>
+  </body>
+</html>
